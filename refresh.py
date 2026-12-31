@@ -83,7 +83,7 @@ def validate(old,new):
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--csv',type=pathlib.Path,help='TEST only; local feed fixture');ap.add_argument('--fx',type=pathlib.Path,help='TEST only; verified FX JSON fixture');ap.add_argument('--day',type=datetime.date.fromisoformat);ap.add_argument('--output',type=pathlib.Path,default=P/'rrp-public.json');a=ap.parse_args()
  allowed=json.loads((P/'catalog-allowlist.json').read_text());old=json.loads((P/'rrp-public.json').read_text());day=a.day or datetime.datetime.now(datetime.timezone.utc).date()
- assert len(allowed)==239 and len({v['sku'].casefold() for v in allowed.values()})==237
+ assert len(allowed)==255 and len({v['sku'].casefold() for v in allowed.values()})==253
  stamp,rates=read_fx(a.fx,day)
  if a.csv:
   with a.csv.open(encoding='utf-8-sig',newline='') as f:found=extract(csv.DictReader(f),allowed)
@@ -95,5 +95,5 @@ def main():
    found=extract(csv.DictReader(io.TextIOWrapper(r,encoding='utf-8-sig',errors='strict',newline='')),allowed)
  new=build(allowed,found,rates,stamp,day);validate(old,new)
  temp=a.output.with_suffix('.tmp');temp.write_text(json.dumps(new,separators=(',',':'))+'\n');temp.replace(a.output)
- print('Validated 237 supplier codes / 239 display products / nine markets; consumer prices and boolean stock only. Version:',new['version'][:12])
+ print('Validated 253 supplier codes / 255 display products / nine markets; consumer prices and boolean stock only. Version:',new['version'][:12])
 if __name__=='__main__':main()
